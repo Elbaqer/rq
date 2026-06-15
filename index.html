@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تحدي رقية 🎉</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Marhey:wght@500;700&family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --pink: #ff9a9e;
+            --blue: #a2d2ff;
+            --purple: #cdb4db;
+            --glass: rgba(255, 255, 255, 0.95);
+            --paper-sky: #e1f5fe; 
+            --paper-lines: #81d4fa;
+            --text-blue: #455a64;
+            --promise-mint: #b4f8c8;
+            --promise-peach: #ffccb6;
+            --promise-ice: #bae1ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            height: 100vh; overflow: hidden;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: 'Readex Pro', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: background 1s ease;
+            cursor: default; /* مؤشر عادي لتخفيف الحمل */
+        }
+
+        /* --- تأثير الماوس (محسن وخفيف) --- */
+        .magic-sparkle {
+            position: fixed; pointer-events: none; z-index: 9999;
+            font-size: 1.2rem; transform: translate(-50%, -50%);
+            animation: fadeFloat 1s ease-out forwards;
+            /* تم إزالة الظل الثقيل لتسريع الموقع */
+            opacity: 0.8;
+        }
+        @keyframes fadeFloat {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 0; transform: translate(-50%, -80px) scale(1.1); }
+        }
+
+        /* --- الخلفية --- */
+        .bg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+        .cloud-toon { position: absolute; background: #fff; border-radius: 50px; box-shadow: 0 5px 10px rgba(0,0,0,0.02); animation: floatCloud linear infinite; }
+        .cloud-toon::after, .cloud-toon::before { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+        .cloud-toon::after { top: -20px; left: 15px; width: 40px; height: 40px; }
+        .cloud-toon::before { top: -30px; right: 15px; width: 50px; height: 50px; }
+        .c1 { top: 10%; left: -100px; width: 120px; height: 40px; animation-duration: 25s; }
+        .c2 { top: 30%; left: -150px; width: 100px; height: 35px; animation-duration: 35s; animation-delay: 5s; opacity: 0.7; }
+        .c3 { top: 60%; left: -200px; width: 140px; height: 50px; animation-duration: 40s; animation-delay: 2s; }
+        .flower-garden { position: absolute; bottom: -20px; width: 100%; display: flex; justify-content: space-around; opacity: 0.6; }
+        .flower { font-size: 2rem; animation: sway 3s infinite ease-in-out alternate; }
+
+        /* --- 1. الكابتشا --- */
+        #captcha-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 2500; background: rgba(255,255,255,0.8); backdrop-filter: blur(5px);
+            transition: opacity 0.5s;
+        }
+        .captcha-box {
+            background: #f9f9f9; border: 1px solid #d3d3d3; border-radius: 5px;
+            padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 15px; width: 300px;
+        }
+        .captcha-check {
+            width: 30px; height: 30px; border: 2px solid #c1c1c1; border-radius: 2px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            background: #fff; transition: 0.3s;
+        }
+        .captcha-check.loading { border-color: transparent; animation: spin 1s infinite linear; border-radius: 50%; border-top: 2px solid #4285f4; border-right: 2px solid #4285f4; width: 24px; height: 24px; }
+        .captcha-check.checked { border: none; background: transparent; animation: none; font-size: 24px; color: #0f9d58; }
+        .captcha-text { font-family: 'Readex Pro'; color: #333; font-size: 0.9rem; flex: 1; }
+        .captcha-logo { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #555; font-size: 0.6rem; }
+        .captcha-logo span { font-size: 1.5rem; color: #4285f4; }
+
+        /* --- 2. شاشة الترحيب --- */
+        #intro-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2000; transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); display: none; }
+        .intro-card { background: rgba(255,255,255,0.9); padding: 50px 30px; border-radius: 40px; text-align: center; border: 4px solid var(--pink); box-shadow: 0 20px 50px rgba(255, 154, 158, 0.3); width: 90%; max-width: 380px; animation: bounce 3s infinite ease-in-out; }
+        .intro-icon { font-size: 4rem; margin-bottom: 20px; display: block; animation: spin 5s infinite linear; }
+        .intro-title { font-family: 'Marhey'; font-size: 2.2rem; margin-bottom: 15px; color: #5e548e; }
+        .intro-text { font-size: 1.1rem; color: #888; margin-bottom: 30px; line-height: 1.6; }
+        .btn-start { background: linear-gradient(45deg, var(--pink), var(--purple)); color: white; border: none; padding: 15px 50px; border-radius: 50px; font-family: 'Marhey'; font-size: 1.3rem; cursor: pointer; box-shadow: 0 10px 20px rgba(205, 180, 219, 0.5); transition: transform 0.2s; }
+        .btn-start:hover { transform: scale(1.1); }
+
+        /* --- اللعبة (الألوان المصححة) --- */
+        #game-container { width: 90%; max-width: 400px; min-height: 500px; position: relative; perspective: 1000px; display: none; }
+        .stage-card { background: var(--glass); backdrop-filter: blur(20px); border-radius: 40px; padding: 40px 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.1); border: 4px solid #fff; text-align: center; position: absolute; top: 0; left: 0; width: 100%; transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); opacity: 0; transform: scale(0.8) translateY(50px); pointer-events: none; display: flex; flex-direction: column; align-items: center; }
+        .stage-card.active { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; z-index: 10; }
+        .mascot { font-size: 5rem; margin-top: -80px; margin-bottom: 20px; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); animation: bounce 2s infinite; }
+        .question-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; color: #fff; font-size: 0.9rem; margin-bottom: 15px; font-weight: bold; }
+        .question-text { font-family: 'Marhey'; font-size: 1.5rem; color: #5e548e; margin-bottom: 30px; line-height: 1.4; }
+        
+        .theme-pink .question-badge { background: var(--pink); } 
+        .theme-blue .question-badge { background: var(--blue); }
+        .theme-purple .question-badge { background: var(--purple); }
+        
+        /* أزرار الأسئلة (وردي) */
+        .btn-choice { display: block; width: 100%; padding: 15px; margin-bottom: 15px; border-radius: 20px; font-family: 'Readex Pro'; font-size: 1.1rem; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        .theme-pink .btn-choice { background: #fff0f5; border: 2px solid var(--pink); color: #d63384; }
+        .theme-pink .btn-choice:hover { background: var(--pink); color: white; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255, 154, 158, 0.4); }
+        
+        .custom-input { width: 100%; padding: 15px; border-radius: 20px; border: 3px solid #eee; outline: none; text-align: center; font-family: 'Readex Pro'; font-size: 1.2rem; margin-bottom: 20px; transition: 0.3s; }
+        .btn-submit { width: 100%; padding: 12px; border-radius: 50px; border: none; color: white; font-family: 'Marhey'; font-size: 1.2rem; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        
+        /* أزرار الأزرق */
+        .theme-blue .custom-input { border-color: var(--blue); color: #1976d2; }
+        .theme-blue .custom-input:focus { background: #e3f2fd; }
+        .theme-blue .btn-submit { background: var(--blue); box-shadow: 0 5px 15px rgba(162, 210, 255, 0.5); }
+        .theme-blue .btn-submit:hover { background: #64b5f6; transform: scale(1.05); }
+
+        /* أزرار البنفسجي */
+        .theme-purple .custom-input { border-color: var(--purple); color: #7b1fa2; }
+        .theme-purple .custom-input:focus { background: #f3e5f5; }
+        .theme-purple .btn-submit { background: var(--purple); box-shadow: 0 5px 15px rgba(205, 180, 219, 0.5); }
+        .theme-purple .btn-submit:hover { background: #9575cd; transform: scale(1.05); }
+        
+        /* Slider */
+        .love-slider-container { width: 100%; margin-bottom: 20px; }
+        input[type=range] { -webkit-appearance: none; width: 100%; height: 15px; border-radius: 10px; background: #eee; outline: none; transition: 0.2s; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--pink); cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .slider-value { font-family: 'Marhey'; font-size: 1.5rem; color: var(--pink); margin-top: 10px; min-height: 30px; }
+        .theme-pink .btn-submit { background: var(--pink); box-shadow: 0 5px 15px rgba(255, 154, 158, 0.5); } 
+
+        /* --- الصندوق (الأحمر الملكي) --- */
+        #final-stage { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+        .gift-wrapper { position: relative; width: 260px; height: 260px; cursor: pointer; animation: float 3s infinite ease-in-out; margin-top: 50px; z-index: 20; }
+        
+        /* تعديل الألوان للأحمر */
+        .box { position: absolute; bottom: 0; width: 100%; height: 190px; background: linear-gradient(135deg, #d32f2f, #b71c1c); border-radius: 20px; box-shadow: 0 20px 50px rgba(183, 28, 28, 0.4); }
+        .lid { position: absolute; top: 20px; left: -10px; width: 280px; height: 60px; background: #f44336; border-radius: 15px; z-index: 5; transition: 0.6s; display: flex; justify-content: center; }
+        .lid::before { content: ''; position: absolute; width: 40px; height: 100%; background: #ffd700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+        .box::before { content: ''; position: absolute; left: 50%; transform: translateX(-50%); width: 40px; height: 100%; background: #ffd700; }
+        .bow { position: absolute; top: -45px; left: 50%; transform: translateX(-50%); font-size: 65px; z-index: 6; color: #ffd700; transition: 0.3s; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2)); }
+
+        /* --- الرسالة --- */
+        .letter-scroll { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 90%; max-width: 400px; height: 75vh; background: var(--paper-sky); background-image: linear-gradient(var(--paper-lines) 1px, transparent 1px); background-size: 100% 30px; border-radius: 15px; padding: 40px 25px; box-shadow: 0 30px 80px rgba(0,0,0,0.2); z-index: 100; transition: 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); overflow-y: auto; border: 3px solid #b3e5fc; }
+        .letter-scroll.open { transform: translate(-50%, -50%) scale(1); }
+        .letter-content h2 { font-family: 'Marhey'; color: #0277bd; text-align: center; }
+        .typewriter-text { font-family: 'Amiri'; font-size: 1.3rem; line-height: 30px; text-align: right; color: var(--text-blue); margin-top: 20px; font-weight: 700; white-space: pre-wrap; }
+        .cursor::after { content: '|'; animation: blinkCursor 0.8s infinite; color: var(--pink); }
+        @keyframes blinkCursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .floating-creature { position: absolute; font-size: 2.5rem; z-index: 101; pointer-events: none; opacity: 0; transition: opacity 0.5s; }
+        .letter-scroll.open ~ .floating-creature { opacity: 1; }
+        .fc-1 { top: -10px; right: -10px; animation: bounce 2s infinite; }
+        .fc-2 { top: -15px; left: -5px; animation: sway 3s infinite; }
+        .fc-3 { bottom: -10px; right: 10px; animation: float 4s infinite; }
+
+        .return-btn-container { position: fixed; bottom: 30px; width: 100%; text-align: center; opacity: 0; transition: 0.5s; pointer-events: none; z-index: 102; }
+        .return-btn-container.visible { opacity: 1; pointer-events: auto; }
+        .return-btn { background: white; border: 2px solid var(--blue); padding: 12px 30px; border-radius: 50px; font-family: 'Marhey'; color: var(--text-blue); cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.1); font-size: 1rem; }
+
+        /* --- الوعود --- */
+        #promises-section { display: none; width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 3000; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.8s; }
+        #promises-section.active { opacity: 1; }
+        .cards-grid { display: flex; gap: 15px; justify-content: center; width: 95%; max-width: 400px; flex-wrap: wrap; }
+        .promise-card { background-color: transparent; width: 100px; height: 140px; perspective: 1000px; cursor: pointer; flex: 1; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-radius: 15px; }
+        .promise-card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; }
+        .card-front { background-color: #fff; color: #5e548e; border: 2px solid #fff; }
+        .front-icon { font-size: 2.5rem; margin-bottom: 5px; }
+        .front-title { font-family: 'Marhey'; font-size: 0.8rem; }
+        .card-back { transform: rotateY(180deg); color: #333; font-family: 'Readex Pro'; font-size: 0.75rem; line-height: 1.4; border: 2px solid #fff; }
+        .p-mint .card-back { background: var(--promise-mint); } .p-mint .card-front { background: linear-gradient(to bottom right, #fff, var(--promise-mint)); }
+        .p-peach .card-back { background: var(--promise-peach); } .p-peach .card-front { background: linear-gradient(to bottom right, #fff, var(--promise-peach)); }
+        .p-ice .card-back { background: var(--promise-ice); } .p-ice .card-front { background: linear-gradient(to bottom right, #fff, var(--promise-ice)); }
+        .promise-header { font-family: 'Marhey'; color: #5e548e; margin-bottom: 20px; font-size: 1.5rem; text-align: center; }
+        .promise-btn { margin-top: 30px; background: white; color: #5e548e; padding: 10px 30px; border-radius: 50px; border: none; font-family: 'Marhey'; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        /* --- الكوبون --- */
+        #coupon-section { display: none; width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 3500; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.8s; }
+        #coupon-section.active { opacity: 1; }
+        .coupon-container { position: relative; width: 300px; height: 150px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .coupon-content { width: 100%; height: 100%; background: linear-gradient(135deg, #ffcbf2, #ff9a9e); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px dashed #fff; }
+        .coupon-title { font-family: 'Marhey'; color: #fff; font-size: 1.5rem; }
+        .coupon-text { font-family: 'Readex Pro'; color: #5e548e; font-size: 1rem; margin: 10px 0; font-weight: bold; }
+        #scratchCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+        /* --- بصمة التوثيق --- */
+        #biometric-section { display: none; width: 100%; height: 100%; position: fixed; top: 0; left: 0; z-index: 3800; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.8s; }
+        #biometric-section.active { opacity: 1; }
+        .biometric-card { background: rgba(255,255,255,0.9); padding: 40px; border-radius: 40px; text-align: center; border: 4px solid var(--purple); box-shadow: 0 20px 50px rgba(205, 180, 219, 0.4); width: 90%; max-width: 350px; }
+        .scan-pad { width: 100px; height: 120px; border: 3px solid #ff9a9e; border-radius: 20px; margin: 20px auto; position: relative; overflow: hidden; background: rgba(255, 154, 158, 0.1); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .finger-icon { font-size: 4rem; color: #ff9a9e; opacity: 0.5; transition: 0.3s; }
+        .scanner-line { position: absolute; width: 100%; height: 4px; background: #00e676; box-shadow: 0 0 10px #00e676; top: 0; opacity: 0; }
+        .scan-pad.scanning .scanner-line { opacity: 1; animation: scanAnim 1.5s infinite linear; }
+        .scan-pad.scanning .finger-icon { opacity: 1; color: #5e548e; }
+        .scan-pad.success { border-color: #00e676; background: rgba(0, 230, 118, 0.1); }
+        .scan-pad.success .finger-icon { color: #00e676; transform: scale(1.1); }
+        @keyframes scanAnim { 0% {top:0} 50% {top:100%} 100% {top:0} }
+        .scan-msg { font-family: 'Readex Pro'; color: #888; font-size: 0.9rem; min-height: 25px; margin-top: 10px; }
+
+        /* --- الأمنية --- */
+        #wish-section { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; z-index: 4000; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+        #wish-section.active { opacity: 1; pointer-events: auto; }
+        .wish-container { background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 40px; text-align: center; border: 4px solid #cdb4db; box-shadow: 0 20px 50px rgba(205, 180, 219, 0.4); width: 90%; max-width: 400px; }
+        .wish-textarea { width: 100%; height: 120px; padding: 15px; border-radius: 20px; border: 3px solid #eee; outline: none; text-align: right; font-family: 'Amiri'; font-size: 1.2rem; margin: 20px 0; resize: none; background: #fffdf9; color: #5e548e; }
+        .flying-wish { position: fixed; top: 50%; left: 50%; font-size: 3rem; color: #ffd700; z-index: 6000; pointer-events: none; animation: wishFly 2s ease-in-out forwards; }
+
+        /* Helpers */
+        .shake-element { animation: shake 0.4s ease-in-out; border-color: red !important; }
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #ff6b6b; color: white; padding: 15px 30px; border-radius: 50px; font-family: 'Readex Pro'; box-shadow: 0 10px 20px rgba(0,0,0,0.2); transition: 0.5s; z-index: 5000; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+        #magic-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); display: flex; align-items: center; justify-content: center; z-index: 5000; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; backdrop-filter: blur(5px); }
+        .sparkle-icon { font-size: 3rem; color: #ffd700; position: absolute; animation: sparkleFloat 1s infinite alternate; }
+        #magic-overlay.active { opacity: 1; }
+        @keyframes sparkleFloat { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0.5; } }
+        /* Animations */
+        @keyframes floatCloud { from { transform: translateX(100vw); } to { transform: translateX(-200px); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes sway { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes wishFly { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(-50%, -600px) scale(1.5) rotate(360deg); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer">
+        <div class="cloud-toon c1"></div> <div class="cloud-toon c2"></div> <div class="cloud-toon c3"></div>
+        <div class="flower-garden"><div class="flower">🌸</div><div class="flower">🌷</div><div class="flower">🌻</div><div class="flower">🌹</div></div>
+    </div>
+
+    <div id="captcha-screen">
+        <div class="captcha-box">
+            <div class="captcha-check" onclick="verifyLove(this)"></div>
+            <div class="captcha-text">اني مو روبوت, اني حبيبة محمد.</div>
+            <div class="captcha-logo"><span class="icon">♻️</span>reLOVEcha</div>
+        </div>
+    </div>
+
+    <div id="intro-screen">
+        <div class="intro-card">
+            <div class="intro-icon">🎡</div>
+            <h1 class="intro-title">هلو رقية👋</h1>
+            <p class="intro-text">شنو رأيج نلعب لعبة بسيطة وممتعة؟<br>اكو هدية بنهاية اللعبة بس للأذكياء 😉</p>
+            <button class="btn-start" onclick="startGame()">يلا نبدي! 🚀</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div class="stage-card theme-pink" id="stage0">
+            <div class="mascot">💖</div>
+            <span class="question-badge">سؤال تحمية</span>
+            <div class="question-text">شكد تحبيني اليوم؟</div>
+            <div class="love-slider-container">
+                <input type="range" id="loveSlider" min="0" max="100" value="0">
+                <div class="slider-value" id="sliderValue">0%</div>
+            </div>
+            <button class="btn-submit" id="sliderBtn" style="display:none;" onclick="nextStage('stage0', 'stage1', 'linear-gradient(135deg, #e0f7fa 0%, #e3f2fd 100%)')">طبعاً 100% 😌</button>
+        </div>
+
+        <div class="stage-card theme-pink" id="stage1">
+            <div class="mascot">🐰</div>
+            <span class="question-badge">السؤال الأول</span>
+            <div class="question-text">شوكت بدت قصتنا الحلوة؟</div>
+            <button class="btn-choice" onclick="checkQ1(this, false)">12/2/2026</button>
+            <button class="btn-choice" onclick="checkQ1(this, true)">7/4/2026</button>
+            <button class="btn-choice" onclick="checkQ1(this, false)">5/5/2021</button>
+        </div>
+        <div class="stage-card theme-blue" id="stage2">
+            <div class="mascot">🐱</div>
+            <span class="question-badge">السؤال الثاني</span>
+            <div class="question-text">منو أجمل بنية بالدنيا؟</div>
+            <input type="text" class="custom-input" id="inputQ2" placeholder="اكتبي الجواب..">
+            <button class="btn-submit" onclick="checkQ2()">تحقق</button>
+        </div>
+        <div class="stage-card theme-purple" id="stage3">
+            <div class="mascot">🦋</div>
+            <span class="question-badge">السؤال الثالث</span>
+            <div class="question-text">منو "مجنون" رقية؟</div>
+            <input type="text" class="custom-input" id="inputQ3" placeholder="اسم الشخص..">
+            <button class="btn-submit" onclick="checkQ3()">كشف الهدية</button>
+        </div>
+    </div>
+
+    <div id="final-stage">
+        <h2 style="font-family: 'Marhey'; color: #ff5e62; margin-bottom: 30px; font-size: 2rem;">وصلتِ للكنز! 🎁</h2>
+        <div class="gift-wrapper" onclick="openGift()">
+            <div class="bow">🎀</div>
+            <div class="lid" id="lid"></div>
+            <div class="box"></div>
+        </div>
+        <p style="margin-top: 20px; color: #888; font-family: 'Readex Pro'; animation: bounce 2s infinite;">اضغطي لفتح الهدية</p>
+    </div>
+
+    <div class="letter-scroll" id="finalLetter">
+        <div class="letter-content">
+            <h2>🎉 Happy New Year  🎉</h2>
+            <div class="typewriter-text" id="typewriterText"></div>
+        </div>
+        <div class="floating-creature fc-1">🐰</div>
+        <div class="floating-creature fc-2">🦋</div>
+        <div class="floating-creature fc-3">🌸</div>
+    </div>
+
+    <div class="return-btn-container" id="returnBtn">
+        <button class="return-btn" onclick="goToPromises()">عندي وعود الج 🤞</button>
+    </div>
+
+    <section id="promises-section">
+        <h2 class="promise-header">وعودي الج  💖</h2>
+        <div class="cards-grid">
+            <div class="promise-card p-mint" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front"><div class="front-icon">🐼</div><div class="front-title">وعد رقم 1</div></div><div class="card-back"><strong>ما أزعجج أبداً</strong><br>راحتج هي الأهم عندي.</div></div></div>
+            <div class="promise-card p-peach" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front"><div class="front-icon">🐶</div><div class="front-title">وعد رقم 2</div></div><div class="card-back"><strong>ما أكون بارد</strong><br>راح أملي حياتج دفا واهتمام.</div></div></div>
+            <div class="promise-card p-ice" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front"><div class="front-icon">🐧</div><div class="front-title">وعد رقم 3</div></div><div class="card-back"><strong>أحبج للأبد</strong><br>أنتي عمري كله من بدايته لنهايته.</div></div></div>
+        </div>
+        <button class="promise-btn" onclick="goToCoupon()">هديتج الثانية ✨</button>
+    </section>
+
+    <section id="coupon-section">
+        <h2 class="promise-header">امسحي البطاقة! 🎁</h2>
+        <div class="coupon-container" id="scratch-container">
+            <div class="coupon-content">
+                <div class="coupon-title">LOVE COUPON</div>
+                <div class="coupon-text">صالح لـ: حضنة طويلة جداً 🫂</div>
+            </div>
+            <canvas id="scratchCanvas"></canvas>
+        </div>
+        <button class="promise-btn" style="margin-top: 40px;" onclick="goToBiometric()">توثيق الهدية 🔐</button>
+    </section>
+
+    <section id="biometric-section">
+        <div class="biometric-card">
+            <h2 class="promise-header">توثيق الحب 🕵️‍♂️</h2>
+            <div class="scan-pad" onclick="startScan()">
+                <div class="scanner-line"></div>
+                <div class="finger-icon">👆</div>
+            </div>
+            <div class="scan-msg" id="scanMsg">ضعي إصبعكِ هنا للتوثيق</div>
+        </div>
+    </section>
+
+    <section id="wish-section">
+        <div class="wish-container">
+            <h2 style="font-family: 'Marhey'; color: #5e548e; margin-bottom: 15px;">🌠 أمنيتكِ </h2>
+            <p style="color: #888; font-family: 'Readex Pro';">اكتبي أمنية من قلبكِ..</p>
+            <textarea class="wish-textarea" id="wishText" placeholder="أتمنى في هذا العام..."></textarea>
+            <button class="btn-submit" style="background: linear-gradient(45deg, #cdb4db, #ffcbf2); color: #5e548e;" onclick="submitWish()">أرسل الأمنية للسماء 🚀</button>
+        </div>
+    </section>
+
+    <div id="magic-overlay"></div>
+    <div class="toast" id="toast">إجابة خاطئة! 😜</div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        // --- FIXED MOUSE TRAIL (LIGHTWEIGHT) ---
+        let lastSparkleTime = 0;
+        document.addEventListener('mousemove', function(e) { 
+            const now = Date.now();
+            if (now - lastSparkleTime > 100) { // Throttle time (100ms)
+                createSparkle(e.clientX, e.clientY);
+                lastSparkleTime = now;
+            }
+        });
+        document.addEventListener('touchmove', function(e) { 
+            const now = Date.now();
+            if (now - lastSparkleTime > 100) {
+                createSparkle(e.touches[0].clientX, e.touches[0].clientY);
+                lastSparkleTime = now;
+            }
+        });
+
+        function createSparkle(x, y) {
+            const s = document.createElement('div');
+            s.className = 'magic-sparkle';
+            const shapes = ['✨', '💖', '🌟', '🌸', '💫'];
+            s.innerText = shapes[Math.floor(Math.random() * shapes.length)];
+            
+            // Random scatter
+            const randomX = (Math.random() - 0.5) * 50; 
+            const randomY = (Math.random() - 0.5) * 50;
+
+            s.style.left = (x + randomX) + 'px';
+            s.style.top = (y + randomY) + 'px';
+            
+            s.style.fontSize = (Math.random() * 1 + 0.8) + 'rem';
+            s.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+
+        // --- Captcha ---
+        function verifyLove(el) {
+            el.classList.add('loading');
+            setTimeout(() => {
+                el.classList.remove('loading');
+                el.classList.add('checked');
+                el.innerHTML = '✔';
+                setTimeout(() => {
+                    document.getElementById('captcha-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('captcha-screen').style.display = 'none';
+                        document.getElementById('intro-screen').style.display = 'flex';
+                    }, 500);
+                }, 1000);
+            }, 1500);
+        }
+
+        // --- Stubborn Slider ---
+        const slider = document.getElementById('loveSlider');
+        const sliderVal = document.getElementById('sliderValue');
+        const sliderBtn = document.getElementById('sliderBtn');
+
+        slider.addEventListener('input', function() {
+            sliderVal.innerText = this.value + '%';
+            if(this.value == 100) { sliderBtn.style.display = 'block'; } else { sliderBtn.style.display = 'none'; }
+        });
+
+        slider.addEventListener('change', function() {
+            if(this.value < 100) {
+                let current = parseInt(this.value);
+                const interval = setInterval(() => {
+                    current += 5;
+                    if(current >= 100) { current = 100; clearInterval(interval); sliderBtn.style.display = 'block'; }
+                    this.value = current; sliderVal.innerText = current + '%';
+                }, 20);
+            }
+        });
+
+        // --- Standard Logic ---
+        const messageText = `يا من كنتِ أجمل أقداري وستظلين أجمل أقداري 
+انتهى عامٌ كنتِ فيه النور لقلبي، ويبدأ عامٌ جديد لا أتمنى فيه سوى أن تظل يدكِ في يدي.
+
+كل السنوات تتشابه، إلا السنوات التي تكونين فيها معي، فهي أعيادٌ لا تنتهي. دامت ضحكتكِ لي حياة، ودام وجودكِ لي أماناً.
+
+أعدكِ في هذا العام الجديد، أن أكون لكِ السند والمأوى، وأن نحقق أحلامنا سوياً.
+
+أحبكِ جداً ❤️`;
+
+        function startGame() {
+            document.getElementById('intro-screen').style.transform = 'translateY(-100%)';
+            setTimeout(() => { 
+                document.getElementById('game-container').style.display = 'block';
+                setTimeout(() => document.getElementById('stage0').classList.add('active'), 100);
+            }, 600);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast'); t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        function nextStage(currentId, nextId, color) {
+            launchConfetti(); document.body.style.background = color;
+            const current = document.getElementById(currentId);
+            current.style.transform = 'scale(0.8) translateY(-100px)'; current.style.opacity = '0';
+            setTimeout(() => {
+                current.classList.remove('active');
+                if(nextId === 'final') { document.getElementById('game-container').style.display = 'none'; document.getElementById('final-stage').style.display = 'flex'; }
+                else { document.getElementById(nextId).classList.add('active'); }
+            }, 500);
+        }
+
+        function checkQ1(btn, isCorrect) {
+            if(isCorrect) nextStage('stage1', 'stage2', 'linear-gradient(135deg, #e0f7fa 0%, #e3f2fd 100%)');
+            else { btn.classList.add('shake-element'); showToast("لا مو هذا التاريخ! 🤨"); setTimeout(() => btn.classList.remove('shake-element'), 500); }
+        }
+
+        function checkQ2() {
+            const val = document.getElementById('inputQ2').value.trim().toLowerCase();
+            const answers = ['انا', 'أنا', 'رقية', 'رقيه', 'رقاوي', 'رقيات'];
+            if(answers.includes(val)) nextStage('stage2', 'stage3', 'linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%)');
+            else { document.getElementById('inputQ2').classList.add('shake-element'); showToast("أكيد مو هيج! فكري بنفسج 😉"); setTimeout(() => document.getElementById('inputQ2').classList.remove('shake-element'), 500); }
+        }
+
+        function checkQ3() {
+            const val = document.getElementById('inputQ3').value.trim();
+            const answers = ['محمد', 'باقر', 'انت', 'أنت', 'بقوري', 'محمد الباقر', 'حمودي'];
+            if(answers.some(ans => val.includes(ans))) nextStage('stage3', 'final', 'linear-gradient(135deg, #fff0f5 0%, #ffebee 100%)');
+            else { document.getElementById('inputQ3').classList.add('shake-element'); showToast("منو يحبك غيري؟ 😒"); setTimeout(() => document.getElementById('inputQ3').classList.remove('shake-element'), 500); }
+        }
+
+        function openGift() {
+            document.getElementById('lid').style.transform = 'translateY(-100px) rotate(-10deg)';
+            document.querySelector('.bow').style.opacity = '0'; launchConfetti();
+            setTimeout(() => {
+                document.getElementById('finalLetter').classList.add('open');
+                document.getElementById('returnBtn').classList.add('visible');
+                typeWriter();
+            }, 800);
+        }
+
+        let i = 0;
+        function typeWriter() {
+            const el = document.getElementById("typewriterText");
+            el.classList.add('cursor');
+            if (i < messageText.length) { el.textContent += messageText.charAt(i); i++; setTimeout(typeWriter, 50); }
+            else { el.classList.remove('cursor'); }
+        }
+
+        function goToPromises() {
+            document.getElementById('finalLetter').classList.remove('open');
+            document.getElementById('returnBtn').classList.remove('visible');
+            const overlay = document.getElementById('magic-overlay'); overlay.innerHTML = '';
+            for(let i=0; i<20; i++) {
+                const s = document.createElement('div'); s.className = 'sparkle-icon'; s.innerText = '✨';
+                s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+                s.style.fontSize = (Math.random() * 2 + 1) + 'rem'; s.style.animationDelay = Math.random() * 0.5 + 's';
+                overlay.appendChild(s);
+            }
+            overlay.classList.add('active');
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                document.getElementById('final-stage').style.display = 'none';
+                document.getElementById('promises-section').style.display = 'flex';
+                setTimeout(() => document.getElementById('promises-section').classList.add('active'), 50);
+            }, 1200);
+        }
+
+        function goToCoupon() {
+            document.getElementById('promises-section').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('promises-section').style.display = 'none';
+                document.getElementById('coupon-section').style.display = 'flex';
+                setTimeout(() => {
+                    document.getElementById('coupon-section').classList.add('active');
+                    initScratch();
+                }, 50);
+                launchConfetti();
+            }, 800);
+        }
+
+        function goToBiometric() {
+            document.getElementById('coupon-section').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('coupon-section').style.display = 'none';
+                document.getElementById('biometric-section').style.display = 'flex';
+                setTimeout(() => document.getElementById('biometric-section').classList.add('active'), 50);
+            }, 800);
+        }
+
+        function startScan() {
+            const pad = document.querySelector('.scan-pad');
+            const msg = document.getElementById('scanMsg');
+            if(pad.classList.contains('scanning') || pad.classList.contains('success')) return;
+
+            pad.classList.add('scanning');
+            msg.innerText = "جاري التحقق من البصمة...";
+            
+            setTimeout(() => {
+                pad.classList.remove('scanning');
+                pad.classList.add('success');
+                msg.innerHTML = "تم التحقق: <span style='color:#00e676'>حبيبتي الأصلية ✅</span>";
+                msg.style.color = "#5e548e";
+                launchConfetti();
+                setTimeout(goToWish, 2000);
+            }, 3000);
+        }
+
+        function goToWish() {
+            document.getElementById('biometric-section').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('biometric-section').style.display = 'none';
+                document.getElementById('wish-section').classList.add('active');
+            }, 800);
+        }
+
+        function submitWish() {
+            const wishText = document.getElementById('wishText').value;
+            if(wishText.trim() === "") { alert("اكتبي أمنية يا حلوة! 😉"); return; }
+            document.querySelector('.wish-container').style.transform = 'scale(0.8)';
+            document.querySelector('.wish-container').style.opacity = '0';
+            const flyingWish = document.createElement('div'); flyingWish.className = 'flying-wish'; flyingWish.innerText = '🌟';
+            document.body.appendChild(flyingWish); launchConfetti();
+            setTimeout(() => {
+                document.getElementById('wish-section').innerHTML = '<h2 style="font-family:\'Marhey\'; color:#5e548e; font-size:2rem;">أمنيتكِ وصلت للنجوم ✨<br>عام سعيد حبيبتي</h2>';
+                flyingWish.remove();
+            }, 2000);
+        }
+
+        // --- Scratch Logic ---
+        function initScratch() {
+            const canvas = document.getElementById('scratchCanvas');
+            const ctx = canvas.getContext('2d');
+            const container = document.getElementById('scratch-container');
+            canvas.width = container.offsetWidth; canvas.height = container.offsetHeight;
+            ctx.fillStyle = '#b0bec5'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = "#fff"; ctx.font = "20px Marhey"; ctx.textAlign = "center"; 
+            ctx.fillText("امسحي هنا 🤫", canvas.width/2, canvas.height/2);
+
+            let isDrawing = false;
+            function scratch(x, y) { ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); }
+            const events = ['mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchend', 'touchmove'];
+            events.forEach(evt => {
+                canvas.addEventListener(evt, (e) => {
+                    if (['mousedown', 'touchstart'].includes(e.type)) isDrawing = true;
+                    if (['mouseup', 'touchend'].includes(e.type)) isDrawing = false;
+                    if (isDrawing) {
+                        const rect = canvas.getBoundingClientRect();
+                        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                        scratch(clientX - rect.left, clientY - rect.top);
+                    }
+                });
+            });
+        }
+
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        let confetti = [];
+        function launchConfetti() { for(let i=0; i<100; i++) confetti.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height-canvas.height, color: ['#ff9a9e','#a2d2ff','#ffd700'][Math.floor(Math.random()*3)], size: Math.random()*10+5, speed: Math.random()*5+2, angle: Math.random()*360}); animateConfetti(); }
+        function animateConfetti() { ctx.clearRect(0,0,canvas.width,canvas.height); let active = false; confetti.forEach(p => { p.y += p.speed; p.angle += 2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle*Math.PI/180); ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size); ctx.restore(); if(p.y < canvas.height) active = true; }); if(active) requestAnimationFrame(animateConfetti); }
+        window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+    </script>
+</body>
+</html>
